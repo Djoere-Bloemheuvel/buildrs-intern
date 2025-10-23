@@ -1,0 +1,43 @@
+# Dependencies
+**/node_modules/**
+**/.pnpm-store/**
+
+# Build outputs
+**/dist/**
+**/build/**
+**/.next/**
+**/.vite/**
+
+# Development artifacts
+**/.storybook-static/**
+**/coverage/**
+**/.turbo/**
+
+# Package manager
+**/pnpm-lock.yaml
+**/package-lock.json
+**/yarn.lock
+
+# Database
+**/*.db
+**/*.sqlite
+
+# Logs
+**/*.log
+**/logs/**
+
+# Temporary files
+**/.tmp/**
+**/temp/**
+
+# IDE files
+**/.vscode/**
+**/.idea/**
+
+# Environment
+**/.env.local
+**/.env.*.local
+
+# Cache directories
+**/.cache/**
+**/.parcel-cache/**

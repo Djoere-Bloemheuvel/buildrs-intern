@@ -1,0 +1,36 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="gradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#8B5CF6;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#3B82F6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#06B6D4;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="gradient2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#EC4899;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#8B5CF6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#3B82F6;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="gradient3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#8B5CF6;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#EC4899;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Left rectangle with blue-purple gradient -->
+  <rect x="85" y="65" width="175" height="175" rx="20" fill="url(#gradient1)" />
+  
+  <!-- Bottom left rectangle with blue gradient -->
+  <rect x="85" y="272" width="175" height="175" rx="20" fill="url(#gradient1)" />
+  
+  <!-- Right part of B with pink gradient -->
+  <path d="M 232 65 L 360 65 Q 447 65 447 152 Q 447 195 415 218 Q 447 241 447 284 Q 447 371 360 371 L 232 371 Z" fill="url(#gradient2)" />
+  
+  <!-- Central connecting element -->
+  <rect x="232" y="65" width="50" height="306" fill="#1F2937" />
+  
+  <!-- Arrow/connector in middle -->
+  <path d="M 280 168 L 328 168 Q 345 168 345 185 L 345 215 L 368 188 L 345 161 L 345 185 Q 345 168 328 168 Z M 280 272 L 328 272 Q 345 272 345 289 L 345 319 L 368 292 L 345 265 L 345 289 Q 345 272 328 272 Z" fill="url(#gradient3)" />
+  
+  <!-- Inner cutout for the arrow -->
+  <rect x="232" y="190" width="80" height="70" fill="#1F2937" />
+</svg>

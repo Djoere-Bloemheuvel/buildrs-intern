@@ -1,0 +1,153 @@
+-- Migration: Fix Available Leads RPC Functions - Final Version
+-- This migration creates the definitive RPC functions with exact frontend parameter matching
+-- and proper sorting: conversions ASC → verified DESC → created_at DESC
+
+-- Drop existing functions to avoid conflicts
+DROP FUNCTION IF EXISTS get_available_leads(UUID, TEXT, BOOLEAN, TEXT[], TEXT[], TEXT[], TEXT[], INTEGER, INTEGER, TEXT, TEXT, INTEGER, INTEGER);
+DROP FUNCTION IF EXISTS count_available_leads(UUID, TEXT, BOOLEAN, TEXT[], TEXT[], TEXT[], TEXT[], INTEGER, INTEGER, TEXT, TEXT, INTEGER, INTEGER);
+
+-- Function to get available leads with filtering, pagination and exact sorting
+CREATE OR REPLACE FUNCTION get_available_leads(
+  target_client_id UUID,
+  q TEXT DEFAULT NULL,
+  is_verified BOOLEAN DEFAULT NULL,
+  function_groups TEXT[] DEFAULT NULL,
+  industries TEXT[] DEFAULT NULL,
+  sub_industries TEXT[] DEFAULT NULL,
+  locations TEXT[] DEFAULT NULL,
+  market_segments TEXT[] DEFAULT NULL,
+  business_models TEXT[] DEFAULT NULL,
+  company_size_min INTEGER DEFAULT NULL,
+  company_size_max INTEGER DEFAULT NULL,
+  sort_by TEXT DEFAULT 'conversions',
+  direction TEXT DEFAULT 'asc',
+  page INTEGER DEFAULT 1,
+  page_size INTEGER DEFAULT 25
+)
+RETURNS TABLE(
+  lead_id UUID,
+  contact_id UUID,
+  company_id UUID,
+  first_name TEXT,
+  last_name TEXT,
+  email TEXT,
+  phone TEXT,
+  job_title TEXT,
+  function_group TEXT,
+  verified BOOLEAN,
+  conversions INTEGER,
+  linkedin_url TEXT,
+  created_at TIMESTAMPTZ,
+  updated_at TIMESTAMPTZ,
+  company_name TEXT,
+  company_domain TEXT,
+  company_size INTEGER,
+  industry TEXT,
+  sub_industry TEXT,
+  location TEXT,
+  city TEXT,
+  state TEXT,
+  company_linkedin_url TEXT,
+  market_segment TEXT,
+  business_model TEXT
+) AS $$
+DECLARE
+  offset_val INTEGER := (page - 1) * page_size;
+BEGIN
+  RETURN QUERY
+  SELECT 
+    al.id as lead_id,
+    al.id as contact_id,  -- Same as lead_id for compatibility
+    al.company_id,
+    al.first_name,
+    al.last_name,
+    al.email,
+    al.phone,
+    al.job_title,
+    al.function_group,
+    al.verified,
+    al.conversions,
+    al.linkedin_url,
+    al.created_at,
+    al.updated_at,
+    al.company_name,
+    al.company_domain,
+    al.company_size,
+    al.industry,
+    al.sub_industry,
+    al.location,
+    al.city,
+    al.state,
+    al.company_linkedin_url,
+    al.market_segment,
+    al.business_model
+  FROM available_leads al
+  WHERE al.client_id = target_client_id
+    AND (q IS NULL OR (
+      al.first_name ILIKE '%' || q || '%' OR
+      al.last_name ILIKE '%' || q || '%' OR
+      al.company_name ILIKE '%' || q || '%'
+    ))
+    AND (is_verified IS NULL OR al.verified = is_verified)
+    AND (function_groups IS NULL OR al.function_group = ANY(function_groups))
+    AND (industries IS NULL OR al.industry = ANY(industries))
+    AND (sub_industries IS NULL OR al.sub_industry = ANY(sub_industries))
+    AND (locations IS NULL OR al.location = ANY(locations))
+    AND (market_segments IS NULL OR al.market_segment = ANY(market_segments))
+    AND (business_models IS NULL OR al.business_model = ANY(business_models))
+    AND (company_size_min IS NULL OR al.company_size >= company_size_min)
+    AND (company_size_max IS NULL OR al.company_size <= company_size_max)
+  ORDER BY 
+    -- Priority sorting: conversions ASC → verified DESC → created_at DESC
+    al.conversions ASC,
+    al.verified DESC,
+    al.created_at DESC
+  LIMIT page_size OFFSET offset_val;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- Function to count available leads with same filtering
+CREATE OR REPLACE FUNCTION count_available_leads(
+  target_client_id UUID,
+  q TEXT DEFAULT NULL,
+  is_verified BOOLEAN DEFAULT NULL,
+  function_groups TEXT[] DEFAULT NULL,
+  industries TEXT[] DEFAULT NULL,
+  sub_industries TEXT[] DEFAULT NULL,
+  locations TEXT[] DEFAULT NULL,
+  market_segments TEXT[] DEFAULT NULL,
+  business_models TEXT[] DEFAULT NULL,
+  company_size_min INTEGER DEFAULT NULL,
+  company_size_max INTEGER DEFAULT NULL
+)
+RETURNS TABLE(total INTEGER) AS $$
+BEGIN
+  RETURN QUERY
+  SELECT 
+    COUNT(*)::INTEGER as total
+  FROM available_leads al
+  WHERE al.client_id = target_client_id
+    AND (q IS NULL OR (
+      al.first_name ILIKE '%' || q || '%' OR
+      al.last_name ILIKE '%' || q || '%' OR
+      al.company_name ILIKE '%' || q || '%'
+    ))
+    AND (is_verified IS NULL OR al.verified = is_verified)
+    AND (function_groups IS NULL OR al.function_group = ANY(function_groups))
+    AND (industries IS NULL OR al.industry = ANY(industries))
+    AND (sub_industries IS NULL OR al.sub_industry = ANY(sub_industries))
+    AND (locations IS NULL OR al.location = ANY(locations))
+    AND (market_segments IS NULL OR al.market_segment = ANY(market_segments))
+    AND (business_models IS NULL OR al.business_model = ANY(business_models))
+    AND (company_size_min IS NULL OR al.company_size >= company_size_min)
+    AND (company_size_max IS NULL OR al.company_size <= company_size_max);
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
+
+-- Grant execute permissions to authenticated users
+GRANT EXECUTE ON FUNCTION get_available_leads TO authenticated;
+GRANT EXECUTE ON FUNCTION count_available_leads TO authenticated;
+
+-- Also grant to public for broader access if needed
+GRANT EXECUTE ON FUNCTION get_available_leads TO public;
+GRANT EXECUTE ON FUNCTION count_available_leads TO public;

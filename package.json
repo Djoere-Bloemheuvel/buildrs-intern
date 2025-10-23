@@ -1,0 +1,41 @@
+{
+  "name": "newbuildrs",
+  "version": "1.0.0",
+  "description": "NewBuildrs monorepo with modern stack",
+  "type": "module",
+  "private": true,
+  "packageManager": "pnpm@10.15.1",
+  "scripts": {
+    "dev": "pnpm --filter @newbuildrs/frontend dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm -r typecheck",
+    "fmt": "prettier --check .",
+    "fmt:write": "prettier --write .",
+    "db:generate": "pnpm --filter @newbuildrs/db generate",
+    "db:migrate": "pnpm --filter @newbuildrs/db migrate"
+  },
+  "keywords": [
+    "monorepo",
+    "react",
+    "supabase",
+    "drizzle"
+  ],
+  "author": "NewBuildrs",
+  "license": "MIT",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.57.2"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.35.0",
+    "@typescript-eslint/eslint-plugin": "^8.7.0",
+    "@typescript-eslint/parser": "^8.7.0",
+    "eslint": "^9.9.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-boundaries": "^5.0.1",
+    "eslint-plugin-prettier": "^5.2.1",
+    "prettier": "^3.3.3",
+    "typescript": "^5.6.2",
+    "typescript-eslint": "^8.42.0"
+  }
+}
